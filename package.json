@@ -1,0 +1,79 @@
+{
+  "name": "dsh-safe-check",
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.15.9",
+  "description": "安检官（Safe Check）：一键纯只读体检本机已装 DSH 插件与技能，揪出裸奔本地接口、明文凭据、能力声明不符、Skill 提示词注入与暗藏广告，并提供本地开发发版前隐私自检；0 Agent 工具、零写盘权限、不联网。",
+  "license": "MIT",
+  "author": "fanyingnie",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "client.js",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.cjs",
+    "check": "node scripts/verify.cjs --syntax-only",
+    "test": "node --test test/*.test.js",
+    "verify": "node scripts/verify.cjs",
+    "verify:coverage": "node scripts/verify.cjs --coverage"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "safe-check",
+    "security",
+    "audit",
+    "skill-security",
+    "prompt-injection",
+    "cordis"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fanyingnie2163663/dsh-safe-check.git"
+  },
+  "homepage": "https://github.com/fanyingnie2163663/dsh-safe-check#readme",
+  "bugs": {
+    "url": "https://github.com/fanyingnie2163663/dsh-safe-check/issues"
+  },
+  "dependencies": {
+    "yaml": "^2.5.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh": ">=0.1.5-alpha.1 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.3.0-rc.1 <0.4.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "dsh": ">=0.1.5-alpha.1 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.3.0-rc.1 <0.4.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "kind": "plugin",
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    },
+    "capabilities": [
+      "fs:read",
+      "network:ingress"
+    ],
+    "labels": []
+  }
+}
