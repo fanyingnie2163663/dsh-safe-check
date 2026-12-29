@@ -1,6 +1,7 @@
 {
   "name": "dsh-safe-check",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "icon": "./icon.svg",
   "packageManager": "pnpm@9.15.9",
   "description": "安检官（Safe Check）：一键纯只读体检本机已装 DSH 插件与技能，揪出裸奔本地接口、明文凭据、能力声明不符、Skill 提示词注入与暗藏广告，并提供本地开发发版前隐私自检；0 Agent 工具、零写盘权限、不联网。",
   "license": "MIT",
@@ -11,10 +12,12 @@
     ".": "./lib/index.js",
     "./client": "./client.js",
     "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "files": [
     "lib",
+    "locale",
     "client.js",
     "icon.svg",
     "cordis.patch.yml",
@@ -51,11 +54,11 @@
     "yaml": "^2.5.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh": ">=0.1.5-alpha.1 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.3.0-rc.1 <0.4.0"
+    "@deepseek-ai/dsh": ">=0.1.5-alpha.1"
   },
   "engines": {
     "node": ">=20.0.0",
-    "dsh": ">=0.1.5-alpha.1 <0.2.0 || >=0.2.0-0 <0.3.0 || >=0.3.0-rc.1 <0.4.0"
+    "dsh": ">=0.1.5-alpha.1"
   },
   "publishConfig": {
     "access": "public"

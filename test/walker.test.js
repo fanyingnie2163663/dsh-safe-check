@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, writeFile, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { BUDGETS, budgetFor, listScriptFiles, maskJsComments, packageSegments, walkPluginFiles, walkSkillFiles } from '../lib/walker.js'
+import { BUDGETS, budgetFor, listScriptFiles, maskJsComments, packageSegments, walkPluginFiles, walkSingleSkillFile, walkSkillFiles } from '../lib/walker.js'
 
 test('budgets match spec tiers', () => {
   assert.deepEqual(BUDGETS.standard, { maxFiles: 300, maxBytes: 3 * 1024 * 1024, maxSingleFileBytes: 512 * 1024, maxWalkEntries: 5000, timeBudgetMs: 2500 })
@@ -156,4 +156,99 @@ test('walkPluginFiles strips UTF-8 BOM and realpath containment blocks escapes',
     stat: async () => ({ size: 4, isDirectory: () => false, isFile: () => true }),
   })
   assert.equal(noRealpath.files.some((f) => f.path === 'SKILL.md'), true)
+})
+
+test('walkSingleSkillFile reads a single markdown file, strips BOM and reports safe stats', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'sc-single-skill-'))
+  const file = join(root, 'tip.md')
+  const body = '---\nname: tip\n---\n正文\n'
+  await writeFile(file, '\uFEFF' + body)
+  const result = await walkSingleSkillFile(file)
+  assert.equal(result.files.length, 1)
+  assert.equal(result.files[0].path, 'tip.md')
+  assert.equal(result.files[0].kind, 'skill')
+  assert.equal(result.files[0].content, body)
+  assert.equal(result.files[0].bytes, Buffer.byteLength(body, 'utf8'))
+  assert.equal(result.stats.filesScanned, 1)
+  assert.equal(result.stats.bytesRead, Buffer.byteLength(body, 'utf8'))
+  assert.equal(result.stats.truncated, false)
+  assert.equal(result.stats.incomplete, false)
+  assert.deepEqual(result.stats.reasons, [])
+})
+
+test('walkSingleSkillFile rejects symlinks, escapes, non-files and missing paths without throwing', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'sc-single-safe-'))
+  const missing = await walkSingleSkillFile(join(root, 'missing.md'))
+  assert.equal(missing.files.length, 0)
+  assert.equal(missing.stats.incomplete, true)
+  assert.ok(missing.stats.reasons.length > 0)
+
+  const emptyArg = await walkSingleSkillFile('')
+  assert.equal(emptyArg.stats.incomplete, true)
+  assert.equal(emptyArg.files.length, 0)
+
+  const link = await walkSingleSkillFile(join(root, 'tip.md'), {}, {
+    lstat: async () => ({ size: 10, isFile: () => true, isSymbolicLink: () => true }),
+    readFile: async () => 'should-not-read',
+  })
+  assert.equal(link.files.length, 0)
+  assert.equal(link.stats.incomplete, true)
+  assert.ok(link.stats.reasons.some((reason) => reason.includes('符号链接')))
+
+  const notFile = await walkSingleSkillFile(join(root, 'dir.md'), {}, {
+    lstat: async () => ({ size: 0, isFile: () => false, isSymbolicLink: () => false }),
+    readFile: async () => 'should-not-read',
+  })
+  assert.equal(notFile.files.length, 0)
+  assert.equal(notFile.stats.incomplete, true)
+
+  let escapeReads = 0
+  const outside = join(tmpdir(), 'outside-target.md')
+  const escaped = await walkSingleSkillFile(join(root, 'tip.md'), {}, {
+    lstat: async () => ({ size: 4, isFile: () => true, isSymbolicLink: () => false }),
+    realpath: async (p) => (p.includes('tip.md') ? outside : root),
+    readFile: async () => { escapeReads += 1; return '# x' },
+  })
+  assert.equal(escapeReads, 0)
+  assert.equal(escaped.files.length, 0)
+  assert.equal(escaped.stats.incomplete, true)
+  assert.ok(escaped.stats.reasons.some((reason) => reason.includes('所在目录之外')))
+
+  const injected = await walkSingleSkillFile('/fake/dir/note.md', {}, {
+    lstat: async () => ({ size: 5, isFile: () => true, isSymbolicLink: () => false }),
+    readFile: async () => '# note\n',
+  })
+  assert.equal(injected.files.length, 1)
+  assert.equal(injected.files[0].path, 'note.md')
+  assert.equal(injected.files[0].content, '# note\n')
+  assert.equal(injected.stats.incomplete, false)
+})
+
+test('walkSingleSkillFile enforces single-file and total byte limits', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'sc-single-limit-'))
+  const file = join(root, 'big.md')
+  await writeFile(file, '0123456789')
+  const single = await walkSingleSkillFile(file, { maxSingleFileBytes: 4, maxBytes: 1024 })
+  assert.equal(single.files.length, 0)
+  assert.equal(single.stats.truncated, true)
+  assert.equal(single.stats.incomplete, true)
+  assert.ok(single.stats.reasons.some((reason) => reason.includes('大小上限')))
+
+  const total = await walkSingleSkillFile(file, { maxSingleFileBytes: 1024, maxBytes: 5 })
+  assert.equal(total.files.length, 0)
+  assert.equal(total.stats.truncated, true)
+  assert.equal(total.stats.incomplete, true)
+  assert.ok(total.stats.reasons.some((reason) => reason.includes('总字节')))
+
+  const lyingSize = await walkSingleSkillFile('/fake/dir/big.md', { maxSingleFileBytes: 2 }, {
+    lstat: async () => ({ size: 1, isFile: () => true, isSymbolicLink: () => false }),
+    readFile: async () => 'abcdef',
+  })
+  assert.equal(lyingSize.files.length, 0)
+  assert.equal(lyingSize.stats.truncated, true)
+  assert.equal(lyingSize.stats.incomplete, true)
+
+  const nullOpts = await walkSingleSkillFile(file, null)
+  assert.equal(nullOpts.files.length, 1)
+  assert.equal(nullOpts.stats.incomplete, false)
 })

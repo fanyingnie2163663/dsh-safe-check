@@ -13,14 +13,25 @@ const readLib = (file) => readFileSync(join(LIB_DIR, file), 'utf8')
 test('package identity, capabilities allowlist and files whitelist stay locked', () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, 'dsh-safe-check')
-  assert.equal(pkg.version, '0.1.0')
+  assert.equal(pkg.version, '0.2.0')
+  assert.equal(pkg.icon, './icon.svg')
   assert.equal(pkg.type, 'module')
   assert.equal(pkg.main, './lib/index.js')
   assert.equal(pkg.exports['.'], './lib/index.js')
   assert.equal(pkg.exports['./client'], './client.js')
   assert.equal(pkg.exports['./icon'], './icon.svg')
+  assert.equal(pkg.exports['./locale/*.json'], './locale/*.json')
   assert.equal(pkg.exports['./package.json'], './package.json')
-  assert.deepEqual(pkg.files, ['lib', 'client.js', 'icon.svg', 'cordis.patch.yml', 'README.md', 'LICENSE'])
+  assert.deepEqual(pkg.files, ['lib', 'locale', 'client.js', 'icon.svg', 'cordis.patch.yml', 'README.md', 'LICENSE'])
+  assert.equal(pkg.engines.dsh, '>=0.1.5-alpha.1')
+  assert.equal(pkg.peerDependencies['@deepseek-ai/dsh'], '>=0.1.5-alpha.1')
+  for (const lang of ['en', 'zh']) {
+    const loc = JSON.parse(readFileSync(join(ROOT, 'locale', lang + '.json'), 'utf8'))
+    assert.equal(typeof loc?.meta?.title, 'string')
+    assert.ok(loc.meta.title.trim().length > 0, lang + ' locale meta.title missing')
+    assert.equal(typeof loc?.meta?.description, 'string')
+    assert.ok(loc.meta.description.trim().length > 0, lang + ' locale meta.description missing')
+  }
   assert.deepEqual(pkg.dsh.capabilities, ['fs:read', 'network:ingress'])
   for (const cap of ['fs:write', 'sessions:read', 'network:egress', 'shell']) {
     assert.equal(pkg.dsh.capabilities.includes(cap), false)
@@ -114,7 +125,7 @@ test('cordis entry contract: name/inject/apply and exactly 2 exact auth:required
   assert.equal(registrations.length, 4)
   assert.deepEqual([...new Set(disposals)].sort(), ['/api/safe-check/health', '/api/safe-check/report'])
 
-  for (const serviceName of ['skills', 'pluginManager', 'pluginInventory', 'loader', 'connection']) {
+  for (const serviceName of ['skills', 'pluginManager', 'pluginInventory', 'loader', 'connection', 'profileContext']) {
     assert.ok(injected.includes(serviceName), 'captures live service ' + serviceName)
   }
 

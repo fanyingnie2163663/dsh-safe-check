@@ -12,7 +12,7 @@
   <a href="https://www.npmjs.com/package/dsh-safe-check"><img src="https://img.shields.io/npm/v/dsh-safe-check?color=2563eb&label=npm" alt="npm version"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-2563eb" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/node-%3E%3D20-2563eb" alt="Node >= 20">
-  <img src="https://img.shields.io/badge/DSH-0.1.5%2B%20~%200.3.x-2563eb" alt="DSH 0.1.5+ ~ 0.3.x">
+  <img src="https://img.shields.io/badge/DSH-0.1.5%2B%20~%200.4.x%2B-2563eb" alt="DSH 0.1.5+ ~ 0.4.x+">
   <img src="https://img.shields.io/badge/Agent%20tools-0-2563eb" alt="0 Agent tools">
   <img src="https://img.shields.io/badge/permissions-read--only-2563eb" alt="Read-only zero disk write">
   <a href="https://github.com/fanyingnie2163663/dsh-safe-check"><img src="https://img.shields.io/github/stars/fanyingnie2163663/dsh-safe-check?style=flat&color=2563eb" alt="GitHub stars"></a>
@@ -56,7 +56,7 @@
 
 ### 模式一：日常安检（面向所有 DSH 用户）
 聚焦社区插件、Git 直装插件与全部已装 Skill：
-1. **裸奔本地接口**：检查 `webServer.register` 是否显式关掉鉴权（`auth: 'none'/'optional'`）或全程缺失 `peer`/回环校验；检查自建 HTTP/WebSocket 是否监听 `0.0.0.0` / `::` 或返回 `Access-Control-Allow-Origin: *`。
+1. **裸奔本地接口**：检查 `webServer.register` 是否显式关掉鉴权（`auth: 'none' / 'optional' / 'anonymous'`）或全程缺失 `peer`/回环校验；检查自建 HTTP/WebSocket 是否监听 `0.0.0.0` / `::` 或返回 `Access-Control-Allow-Origin: *`。
 2. **明文凭据与敏感路径窥探**：揪出硬编码 API Key / Token / 私钥 / 飞书企微钉钉 Slack Webhook、敏感凭据明文落盘、窃取 `.ssh` / `.aws/credentials` / `.npmrc` / 浏览器凭据库，以及全量 `process.env` 配合外发组合。
 3. **声明与实际行为不符**：对照 `package.json` 的 `dsh.capabilities` 检查未声明的外部联网、命令执行、写文件行为，以及 `eval` / `new Function` / Base64 解码执行等高危动态手法；同时汇总全部外连域名清单。
 4. **高危安装脚本与来源透明**：识别 **官方内置 / npm 社区 / Git 直装 / 本地开发** 4 类来源；检查 `preinstall` / `install` / `postinstall` / `prepare` 中的 `curl` / `powershell` / `bash -c` 等命令，并提醒未锁 commit/tag 的 Git 直装包。
@@ -89,7 +89,7 @@
 
 ### 方式一：最省事，直接交给你的 DSH Agent
 把本仓库链接发给你的 DSH，直接说一句：
-> **“帮我评估一下这个插件安不安全，没问题就帮我装上 `dsh-safe-check@0.1.0`。”**
+> **“帮我评估一下这个插件安不安全，没问题就帮我装上 `dsh-safe-check@0.2.0`。”**
 
 下方准备了专门写给 Agent 看的[安全与技术契约](#给你的-agent-看技术评估与安全契约)，它核验完就能帮你装好。
 
@@ -98,7 +98,7 @@
 2. 执行下面这行（桌面端用 `desktop`，纯 Web 版把 `desktop` 改成 `web`）：
 
    ```sh
-   dsh plugin --profile desktop add dsh-safe-check@0.1.0
+   dsh plugin --profile desktop add dsh-safe-check@0.2.0
    ```
 
 3. 刷新或重启一次 DSH，点击左侧栏 **「安检官」** 即可直接使用，零配置。
@@ -155,7 +155,7 @@
 | **静态只读与防逃逸上限** | 纯静态文本读取，绝不执行或导入被扫插件/脚本。`packageSegments` 拒绝路径穿越；允许 pnpm 插件根目录软链，拒绝包内子软链并通过 `realpath` 校验防止 NTFS Junction / TOCTOU 越界；支持带正则字面量与模板插值追踪的 `maskJsComments` 及脚本 `#` 注释遮罩；单插件与技能扫描均受文件数、单文件、总字节、目录项与软超时硬上限约束。 |
 | **DSH 0.3 实战级 HTTP 围栏** | 仅暴露 2 条纯只读 `GET` 路由（`/api/safe-check/health`、`/api/safe-check/report`），注册声明 `kind: 'exact', auth: 'required'`；优先认 DSH 0.3+ WebServer 已准入 `Peer`（校验 `isAdmittedPeer`），旧宿主回退 `connection.requestRejection` → `connection.admit`（同步校验返回 `peer`）；无宿主确认时仅放行回环 socket 且强制校验回环 `Host` 头防 DNS Rebinding。非 GET 统一返回 `405 METHOD_NOT_ALLOWED` + `Allow: GET`；固定响应头 `cache-control: no-store`、`referrer-policy: no-referrer`、`x-content-type-options: nosniff`，**无任何 CORS 通配头**。 |
 | **脱敏与零路径泄露** | `file` 字段一律相对 POSIX 路径；所有 `excerpt`、`evidence`、`originDetail`、`warnings` 与错误 `detail` 均经脱敏处理（密钥、私钥头、Webhook、邮箱、手机号、Windows 正反斜杠/UNC/`file://`/POSIX 绝对路径），前端 Markdown 导出再做二次脱敏；卸载命令经严格包名与 profile 字符白名单校验防命令注入。 |
-| **兼容与实测证据** | `engines.node >= 20.0.0`，`engines.dsh: ">=0.1.5-alpha.1 <0.2.0 \|\| >=0.2.0-0 <0.3.0 \|\| >=0.3.0-rc.1 <0.4.0"`。已通过 `node scripts/verify.cjs`（23 语法 / **73 单测全绿**，含安检官自扫描自身 0 误报）、`npm pack` 精确 **15 文件（65.2 kB）**、隔离 `$DSH_HOME` 下 **DSH `0.3.0-rc.5` 无头真机 18/18 项冒烟**，以及固定视口容器真实浏览器浅/深色实渲染验收（0 控制台报错）。 |
+| **兼容与实测证据** | `engines.node >= 20.0.0`，`engines.dsh: ">=0.1.5-alpha.1"`（不封死上限，依靠运行期按需探测与优雅降级保护宽兼容 DSH `0.1.5+ ~ 0.4.x+`），附带 DSH 0.4 原生中英文展示元数据（`locale/en.json`、`locale/zh.json`）与 `icon: "./icon.svg"`。已通过 `node scripts/verify.cjs`（23 语法 / **86 单测全绿**，含安检官自扫描自身 0 误报）、`npm pack` 精确 **17 文件**、隔离 `$DSH_HOME` 下 **DSH `0.4.0-rc.1` 无头真机 19/19 项冒烟**，以及固定视口容器真实浏览器浅/深色实渲染验收（0 控制台报错）。 |
 
 <details>
 <summary>展开查看：本地预览台与验证命令（无需安装 DSH）</summary>
@@ -164,9 +164,9 @@
 pnpm install
 # 启动本地全内存 Mock 预览台（默认 http://127.0.0.1:4321，支持 --port）
 npm run dev
-# 全量语法检查 + 73 项单元测试
+# 全量语法检查 + 86 项单元测试
 npm run verify
-# 隔离临时 $DSH_HOME 下的 DSH 0.3 无头真机冒烟（绝不触碰真实 ~/.dsh）
+# 隔离临时 $DSH_HOME 下的 DSH 无头真机冒烟（绝不触碰真实 ~/.dsh）
 node scripts/smoke-dsh.mjs --require-dsh
 ```
 

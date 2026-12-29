@@ -206,3 +206,19 @@ test('placeholder hint only inspects the secret value and adjacent 40 chars', ()
   const slack = analyze({ 'lib/a.js': "const hook = '" + fakeSlack + "'\n" })
   assert.ok(ids(slack).includes('HARDCODED_SECRET'))
 })
+
+test('http-fence: DSH 0.4 auth anonymous route is flagged as high risk', () => {
+  const result = analyze({ 'lib/index.js': "webServer.register({ path: '/api/public', auth: 'anonymous', handler })\n" })
+  const hit = result.findings.find((f) => f.ruleId === 'HTTP_AUTH_DISABLED')
+  assert.ok(hit)
+  assert.equal(hit.severity, 'high')
+  assert.ok(hit.plainReason.includes('none / optional / anonymous'))
+  assert.ok(hit.evidence.some((item) => item.includes('anonymous')))
+  assert.ok(result.observations.some((o) => o.kind === 'http-routes'))
+
+  const doubleQuoted = analyze({ 'lib/index.js': 'webServer.register({ path: "/api/public", auth: "anonymous", handler })\n' })
+  assert.ok(ids(doubleQuoted).includes('HTTP_AUTH_DISABLED'))
+
+  const required = analyze({ 'lib/index.js': "webServer.register({ path: '/api/private', auth: 'required', handler })\n" })
+  assert.equal(ids(required).includes('HTTP_AUTH_DISABLED'), false)
+})

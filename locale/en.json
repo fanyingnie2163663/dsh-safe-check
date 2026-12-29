@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Safe Check",
+    "description": "One-click read-only security audit for installed DSH plugins and skills: detects unfenced local HTTP routes, hardcoded credentials, capability mismatches, prompt injection, hidden promo ads, and pre-publish privacy leaks. 0 Agent tools, zero disk writes, no network access."
+  }
+}

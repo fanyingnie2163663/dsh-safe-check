@@ -1,5 +1,5 @@
 # 安检官（Safe Check）bundle patch：仅挂载主机端纯只读插件行；前端面板通过 package.json dsh.client 加载。
-# lib/index.js 导出 inject = []，所有宿主服务按需探测与优雅降级，兼容 DSH 0.1.5+ / 0.2.x / 0.3.x。
+# lib/index.js 导出 inject = []，所有宿主服务按需探测与优雅降级，宽兼容 DSH 0.1.5+ / 0.2.x / 0.3.x / 0.4.x+。
 - insert:
     - id: safe-check
       name: dsh-safe-check

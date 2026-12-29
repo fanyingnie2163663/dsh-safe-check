@@ -110,6 +110,61 @@ test('独立品牌深海警盾蓝主题令牌冻结且不被宿主主色覆盖',
   assert.match(exports.STYLE_TEXT, /--sc-bg:var\(--bg-primary,/)
 })
 
+test('DSH 0.4 真实主题联动：body[data-ds-dark-theme] 深色 + 显式浅色不被系统深色兜底覆盖', () => {
+  const { exports } = loadClientSandbox()
+  const css = exports.STYLE_TEXT
+  assert.match(css, /body\[data-ds-dark-theme\] \.sc-root/)
+  assert.match(css, /:root\[data-theme="dark"\] \.sc-root,:root\.dark \.sc-root,body\[data-ds-dark-theme\] \.sc-root,\.sc-root\[data-theme="dark"\]\{/)
+  assert.match(css, /@media\(prefers-color-scheme:dark\)\{:root:not\(\[data-theme="light"\]\):not\(\.light\):not\(\[data-ds-theme-source="light"\]\) \.sc-root\{/)
+  assert.match(css, /:not\(\[data-ds-theme-source="light"\]\)/)
+  /* 旧版宿主选择器必须原样保留（0.1.5+ ~ 0.3.x 向下兼容）。 */
+  assert.match(css, /:root\[data-theme="dark"\] \.sc-root,:root\.dark \.sc-root/)
+  assert.match(css, /:root:not\(\[data-theme="light"\]\):not\(\.light\)/)
+})
+
+test('DSH 0.4 语义 token 承接：旧版 --bg-* / --text-* 优先，--sc-f-* 最终兜底，品牌色仍独立', () => {
+  const { exports } = loadClientSandbox()
+  const css = exports.STYLE_TEXT
+  assert.match(css, /--sc-bg:var\(--bg-primary,var\(--dsw-alias-bg-base,var\(--sc-f-bg\)\)\)/)
+  assert.match(css, /--sc-card:var\(--bg-secondary,var\(--dsw-alias-bg-layer-2,var\(--sc-f-card\)\)\)/)
+  assert.match(css, /--sc-soft:var\(--bg-tertiary,var\(--dsw-alias-card-fill,var\(--sc-f-soft\)\)\)/)
+  assert.match(css, /--sc-text:var\(--text-primary,var\(--dsw-alias-label-primary,var\(--sc-f-text\)\)\)/)
+  assert.match(css, /--sc-text2:var\(--text-secondary,var\(--dsw-alias-label-secondary,var\(--sc-f-text2\)\)\)/)
+  assert.match(css, /--sc-text3:var\(--text-tertiary,var\(--dsw-alias-label-tertiary,var\(--sc-f-text3\)\)\)/)
+  assert.match(css, /--sc-border:var\(--border-color,var\(--dsw-alias-border-l2,var\(--sc-f-border\)\)\)/)
+  assert.match(css, /--sc-hair:var\(--dsw-alias-border-l1,var\(--sc-f-hair\)\)/)
+  assert.match(css, /--sc-accent:var\(--sc-f-accent\)/)
+  assert.match(css, /--sc-focus:var\(--sc-f-focus\)/)
+  /* 品牌色绝不能落到宿主语义 token 上。 */
+  assert.equal(/--sc-accent:var\((?!--sc-f-accent\))/.test(css), false)
+  assert.equal(/--sc-focus:var\((?!--sc-f-focus\))/.test(css), false)
+  assert.match(css, /var\(--font-family-code,var\(--ds-font-family-code,ui-monospace,SFMono-Regular,Consolas,monospace\)\)/)
+})
+
+test('DSH 0.4 窗口安全区避让：macOS 隐藏标题栏顶距 + 侧栏收起/抽屉左距，变量未定义时布局零变化', () => {
+  const { exports } = loadClientSandbox()
+  const css = exports.STYLE_TEXT
+  assert.match(css, /html\[data-platform="darwin"\] \.sc-top\{padding-top:var\(--dsh-frame-top-clearance,0px\)\}/)
+  assert.match(css, /html\[data-platform="darwin"\] \[data-sidebar-collapsed\] \.sc-topinner,\[data-sidebar-drawer\] \.sc-topinner\{padding-inline-start:calc\(18px \+ var\(--dsh-frame-leading-clearance,0px\)\)\}/)
+  /* 固定视口高度布局契约不受安全区规则影响。 */
+  assert.match(css, /\.sc-top\{flex:0 0 auto;/)
+  assert.match(css, /\.sc-root\{display:flex;flex-direction:column;width:100%;height:100%;min-height:100%;max-height:100%;overflow:hidden;/)
+})
+
+test('预览台壳脚本：同步切换 data-theme / data-ds-theme-source / data-ds-dark-theme，模拟 DSH 0.4 宿主', () => {
+  const shell = DEV.buildShellHtml({ offline: false })
+  assert.match(shell, /root\.setAttribute\("data-theme", dark \? "dark" : "light"\)/)
+  assert.match(shell, /root\.setAttribute\("data-ds-theme-source", dark \? "dark" : "light"\)/)
+  assert.match(shell, /document\.body\.toggleAttribute\("data-ds-dark-theme", dark\)/)
+  assert.match(shell, /document\.documentElement\.setAttribute\("data-ds-theme-source", "light"\)/)
+
+  const health = DEV.buildHealth()
+  assert.equal(health.version, '0.2.0')
+  assert.equal(health.dshVersion, '0.4.0-rc.1')
+  assert.equal(DEV.buildReport('standard', {}).version, '0.2.0')
+  assert.equal(DEV.buildReport('standard', {}).host.dshVersion, '0.4.0-rc.1')
+})
+
 test('真实宿主容器布局契约：固定视口高度 + 主体独立滚动 + 矮窄屏退化', () => {
   const { exports } = loadClientSandbox()
   const css = exports.STYLE_TEXT

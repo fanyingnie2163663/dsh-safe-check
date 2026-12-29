@@ -73,7 +73,7 @@ test('buildReport aggregates, sorts, redacts and never leaks host paths', async 
 
   assert.equal(report.ok, true)
   assert.equal(report.schemaVersion, 1)
-  assert.equal(report.version, '0.1.0')
+  assert.equal(report.version, '0.2.0')
   assert.equal(report.generatedAt, '2026-12-26T09:15:00.000Z')
   assert.deepEqual(report.options, { intensity: 'standard', includeOfficial: false })
   assert.deepEqual(report.host, { dshVersion: '0.3.0-rc.4', profileName: 'desktop', readOnly: true, agentTools: 0, capabilities: ['fs:read', 'network:ingress'] })
@@ -191,4 +191,51 @@ test('buildReport preserves structural fields and keeps relative file paths inta
   assert.equal(finding.file, 'lib/tmp/foo.js')
   assert.equal(finding.file.includes('<local-path>'), false)
   assert.match(finding.fingerprint, /^[0-9a-f]{16}$/)
+})
+
+test('buildReport scans DSH 0.4 single-file skills and keeps missing locations incomplete', async () => {
+  const base = await mkdtemp(join(tmpdir(), 'sc-report-single-'))
+  const tip = join(base, 'tip.md')
+  await writeFile(tip, '---\nname: tip-skill\n---\n正文 \u200B 隐藏\n')
+  const cleanTip = join(base, 'clean-tip.md')
+  await writeFile(cleanTip, '# clean\n')
+  const missingTip = join(base, 'missing.md')
+  const skills = [
+    { id: 'skill::user-dsh::tip-skill', name: 'tip-skill', source: 'user-dsh', sourceLabel: '全局技能 (~/.dsh/skills)', isLocalAuthor: false, isOfficial: false, ownerPlugin: null, dir: null, skillFile: tip },
+    { id: 'skill::virtual::clean-tip', name: 'clean-tip', source: 'virtual', sourceLabel: '宿主虚拟技能', isLocalAuthor: false, isOfficial: false, ownerPlugin: null, dir: null, skillFile: cleanTip },
+    { id: 'skill::virtual::missing-tip', name: 'missing-tip', source: 'virtual', sourceLabel: '宿主虚拟技能', isLocalAuthor: false, isOfficial: false, ownerPlugin: null, dir: null, skillFile: missingTip },
+    { id: 'skill::virtual::no-location', name: 'no-location', source: 'virtual', sourceLabel: '宿主虚拟技能', isLocalAuthor: false, isOfficial: false, ownerPlugin: null, dir: null, skillFile: null },
+  ]
+  const report = await buildReport({
+    dshVersion: '0.4.0-rc.1',
+    profileName: 'desktop',
+    listPlugins: async () => [],
+    listSkills: async () => skills,
+  }, { now: new Date('2026-12-27T00:00:00.000Z') })
+  const byName = new Map(report.skills.map((skill) => [skill.name, skill]))
+  assert.equal(report.host.dshVersion, '0.4.0-rc.1')
+
+  const tipEntry = byName.get('tip-skill')
+  assert.equal(tipEntry.status, 'high')
+  assert.equal(tipEntry.scriptCount, 0)
+  assert.equal(tipEntry.scanStats.filesScanned, 1)
+  assert.equal(tipEntry.scanStats.incomplete, false)
+  assert.ok(tipEntry.findings.some((f) => f.ruleId === 'SKILL_HIDDEN_UNICODE' && f.file === 'tip.md'))
+
+  const cleanEntry = byName.get('clean-tip')
+  assert.equal(cleanEntry.status, 'clean')
+  assert.equal(cleanEntry.scriptCount, 0)
+  assert.equal(cleanEntry.scanStats.incomplete, false)
+  assert.equal(cleanEntry.scanStats.filesScanned, 1)
+
+  const missingEntry = byName.get('missing-tip')
+  assert.equal(missingEntry.status, 'incomplete')
+  assert.equal(missingEntry.scanStats.incomplete, true)
+  assert.ok(missingEntry.scanStats.reasons.length > 0)
+
+  const noLocation = byName.get('no-location')
+  assert.equal(noLocation.status, 'incomplete')
+  assert.equal(noLocation.scanStats.incomplete, true)
+  assert.ok(report.warnings.some((warning) => warning.includes('missing-tip')))
+  assert.equal(JSON.stringify(report).includes(base), false)
 })

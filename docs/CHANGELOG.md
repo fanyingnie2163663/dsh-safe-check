@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 (2026-12-27)
+
+### 适配与新增（DSH 0.4 全量适配，向下兼容 0.1.5+ ~ 0.3.x）
+- **宽兼容版本策略**：`engines.dsh` 与 `peerDependencies["@deepseek-ai/dsh"]` 放宽为 `>=0.1.5-alpha.1`（不封死上限），全靠运行期按需探测与优雅降级保护，避免被 DSH 0.4+ 静态版本兼容门禁误拦截。
+- **DSH 0.4 插件管理页原生元数据**：新增 `package.json` `icon: "./icon.svg"` 与 `locale/en.json`、`locale/zh.json`（导出 `./locale/*.json`），在 DSH 0.4 插件列表直接展示中文名「安检官 · Safe Check」、简介与盾牌图标。
+- **后端宿主适配升级**：
+  - 动态探测 `ctx.profileContext`（支持 Cordis 晚注入/热重载，实时读取 `dir`、`name`、`runtimeVersion`、`home`、`cwd`）与 `DSH_AGENTS_HOME` 环境变量，旧版 DSH 自动降级；
+  - 适配 DSH 0.4 `pluginInventory.list()` 新快照结构（`entries`/`agentPresets`/`moduleName`/`entryId`）及 `pluginManager.listBundles()`（自动跳过未安装目录推荐项并忽略 `cordis:` 内部行）；
+  - 适配 DSH 0.4 Skill 发现：新增根目录单文件 `.md` 技能只读安全扫描（`walkSingleSkillFile`，防软链与目录逃逸）、`user-dsh` 跳过 `.system`、`resourceBase`（含远程执行宿主安全拦截与相对路径校验）及 `path` 为 `SKILL.md` 文件路径的自动归一；
+  - 裸奔本地接口规则新增检出 DSH 0.4 显式关闭鉴权写法 `auth: 'anonymous'`。
+- **前端 DSH 0.4 主题与窗口安全区适配**：
+  - 同步响应 DSH 0.4 `body[data-ds-dark-theme]` 深色属性与 `html[data-ds-theme-source="light"]` 显式浅色标记，承接 `--dsw-alias-*` / `--ds-font-family-code` 语义 token，同时保持独立深海警盾蓝品牌色；
+  - 新增 macOS 隐藏标题栏（`--dsh-frame-top-clearance`）与侧栏收起/抽屉（`--dsh-frame-leading-clearance`）安全区避让；同步更新本地与离线预览台。
+
 ## 0.1.0 (2026-12-26)
 
 ### 新增

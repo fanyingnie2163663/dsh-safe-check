@@ -119,7 +119,7 @@ function basePlugins() {
       observations: [observation('fs-write', '会写文件', '代码中出现了 writeFileSync', ['writeFileSync'], 'lib/cache.js', 15)],
     },
     {
-      id: 'plugin::@deepseek-ai/dsh-official', name: '@deepseek-ai/dsh-official', entryId: '@deepseek-ai/dsh-official', version: '0.3.0',
+      id: 'plugin::@deepseek-ai/dsh-official', name: '@deepseek-ai/dsh-official', entryId: '@deepseek-ai/dsh-official', version: '0.4.0-rc.1',
       description: 'DSH 官方内置组件。',
       origin: 'official', originLabel: '官方内置', originDetail: 'bundled', gitPinned: null, isSelf: false,
       skipped: true, skipReason: '官方组件默认不扫，勾选「含官方组件」后才会体检。',
@@ -302,10 +302,10 @@ function buildReport(scenario, options) {
   return {
     ok: true,
     schemaVersion: 1,
-    version: '0.1.0',
+    version: '0.2.0',
     generatedAt: new Date().toISOString(),
     options: { intensity: intensity, includeOfficial: opts.includeOfficial === true },
-    host: { dshVersion: '0.3.0-rc.4', profileName: 'desktop', readOnly: true, agentTools: 0, capabilities: ['fs:read', 'network:ingress'] },
+    host: { dshVersion: '0.4.0-rc.1', profileName: 'desktop', readOnly: true, agentTools: 0, capabilities: ['fs:read', 'network:ingress'] },
     summary: summarizeReport(plugins, skills),
     plugins: plugins,
     skills: skills,
@@ -314,7 +314,7 @@ function buildReport(scenario, options) {
 }
 
 function buildHealth() {
-  return { ok: true, name: 'dsh-safe-check', version: '0.1.0', dshVersion: '0.3.0-rc.4', readOnly: true, agentTools: 0, capabilities: ['fs:read', 'network:ingress'] }
+  return { ok: true, name: 'dsh-safe-check', version: '0.2.0', dshVersion: '0.4.0-rc.1', readOnly: true, agentTools: 0, capabilities: ['fs:read', 'network:ingress'] }
 }
 
 /* 把 6 个场景的插件 / 技能夹具一次性注入页面，离线预览页与预览台共用同一份数据。 */
@@ -379,7 +379,7 @@ function buildShellHtml(options) {
     '  var params = {};',
     '  q.split("&").forEach(function (pair) { var kv = pair.split("="); if (kv[0]) params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || "") });',
     '  var scenario = params.scenario || SCENARIO;',
-    '  if (/health/.test(url)) return { status: 200, body: { ok: true, name: "dsh-safe-check", version: "0.1.0", dshVersion: "0.3.0-rc.4", readOnly: true, agentTools: 0, capabilities: ["fs:read", "network:ingress"] } };',
+    '  if (/health/.test(url)) return { status: 200, body: { ok: true, name: "dsh-safe-check", version: "0.2.0", dshVersion: "0.4.0-rc.1", readOnly: true, agentTools: 0, capabilities: ["fs:read", "network:ingress"] } };',
     '  if (scenario === "error-401") return { status: 401, body: { ok: false, code: "UNAUTHORIZED", error: "宿主没有放行这次只读体检请求", detail: "peer not admitted" } };',
     '  if (params.intensity && params.intensity !== "standard" && params.intensity !== "deep") return { status: 400, body: { ok: false, code: "INVALID_INTENSITY", error: "强度参数不合法" } };',
     '  return { status: 200, body: window.__buildMockReport(scenario, params) };',
@@ -420,8 +420,12 @@ function buildShellHtml(options) {
     '  });',
     '  document.getElementById("dbg-theme").addEventListener("click", function () {',
     '    var root = document.documentElement;',
-    '    root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");',
+    '    var dark = root.getAttribute("data-theme") !== "dark";',
+    '    root.setAttribute("data-theme", dark ? "dark" : "light");',
+    '    root.setAttribute("data-ds-theme-source", dark ? "dark" : "light");',
+    '    document.body.toggleAttribute("data-ds-dark-theme", dark);',
     '  });',
+    '  document.documentElement.setAttribute("data-ds-theme-source", "light");',
     '  paint();',
     '  window.__safeCheckPreviewRemount();',
     '})();',
@@ -458,9 +462,9 @@ const MOCK_ENGINE_SOURCE = String.raw`window.__buildMockReport = function (scena
     (target.findings || []).forEach(function (item) { if (item.severity === "high") high += 1; else if (item.severity === "medium") medium += 1 });
   });
   return {
-    ok: true, schemaVersion: 1, version: "0.1.0", generatedAt: new Date().toISOString(),
+    ok: true, schemaVersion: 1, version: "0.2.0", generatedAt: new Date().toISOString(),
     options: { intensity: intensity, includeOfficial: includeOfficial },
-    host: { dshVersion: "0.3.0-rc.4", profileName: "desktop", readOnly: true, agentTools: 0, capabilities: ["fs:read", "network:ingress"] },
+    host: { dshVersion: "0.4.0-rc.1", profileName: "desktop", readOnly: true, agentTools: 0, capabilities: ["fs:read", "network:ingress"] },
     summary: {
       verdict: high ? "attention" : medium ? "notice" : "clean",
       headline: high || medium ? "发现 " + high + " 项高危风险、" + medium + " 项中危提醒，建议逐条核查" : "没发现高危或中危风险，已装插件与技能可以安心使用",
