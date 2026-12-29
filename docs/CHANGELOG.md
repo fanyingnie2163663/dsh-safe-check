@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1 (2026-12-29)
+
+### 品牌同步与求星标配（保持 0 工具、零写盘、完全不联网）
+- **归入「轻装系列」同家族（保持独立侧栏、不做合体槽位）**：
+  - 面板侧栏、顶栏、提示文案、导出体检单、`package.json` 简介、`locale/zh.json` 与 `icon.svg` 统一为 **「轻装 · 安检（Safe Check）」**（英文元数据保持 `Safe Check`）；
+  - `README.md` 新增「轻装系列三件套」说明，并与 `dsh-plugin-slim`、`dsh-skill-slim` 双向建立文档互链。
+- **轻装系列顶栏标配（纯静默零联网版）**：
+  - 顶栏右侧新增深海警盾蓝 × 暖金 **「求个 Star」5 层协调流光胶囊**（`@property --sc-beam` 绕沿单轮廓流光 + 呼吸渐变内芯 + 周期玻璃扫光 + 20×20 双层星标与清透暖金光晕 + 3 枚错相闪烁并悬停向外绽放的 4 角星芒），悬停/聚焦丝滑横向滑出 `· 喜欢轻装安检？欢迎点亮`；
+  - 紧邻配对 **「反馈」** 按钮（指向本仓 GitHub Issues），悬停/聚焦滑出 `· 提个 Issue`；通过结构化断点保证各视口（1600+/1280/688px）展开零跳行抖动，完整支持浅/深色（含 DSH 0.4 `body[data-ds-dark-theme]` / `data-ds-theme-source="light"`）与 `prefers-reduced-motion: reduce` 静态降级；全程纯 `<a href>` 外链、零网络请求、零写盘。
+  - 新增 `assets/star-badge.svg`（284×42 深海警盾蓝 × 暖金动效 SVG 徽章，不打入 npm 包，保持包体精确 17 文件）并接入 `README.md` 顶部；离线预览页 `docs/ui-preview.html` 与 `scripts/dev.cjs` 字节级同步。
+
 ## 0.2.0 (2026-12-27)
 
 ### 适配与新增（DSH 0.4 全量适配，向下兼容 0.1.5+ ~ 0.3.x）

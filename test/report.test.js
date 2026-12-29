@@ -73,7 +73,7 @@ test('buildReport aggregates, sorts, redacts and never leaks host paths', async 
 
   assert.equal(report.ok, true)
   assert.equal(report.schemaVersion, 1)
-  assert.equal(report.version, '0.2.0')
+  assert.equal(report.version, '0.2.1')
   assert.equal(report.generatedAt, '2026-12-26T09:15:00.000Z')
   assert.deepEqual(report.options, { intensity: 'standard', includeOfficial: false })
   assert.deepEqual(report.host, { dshVersion: '0.3.0-rc.4', profileName: 'desktop', readOnly: true, agentTools: 0, capabilities: ['fs:read', 'network:ingress'] })

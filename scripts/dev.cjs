@@ -1,6 +1,6 @@
 'use strict'
 
-/* 安检官本地预览台：零第三方依赖、全内存 Mock、1:1 复刻真实 DSH 宿主「固定视口高度 + 内部滚动」容器约束。 */
+/* 轻装 · 安检本地预览台：零第三方依赖、全内存 Mock、1:1 复刻真实 DSH 宿主「固定视口高度 + 内部滚动」容器约束。 */
 
 const http = require('node:http')
 const fs = require('node:fs')
@@ -302,7 +302,7 @@ function buildReport(scenario, options) {
   return {
     ok: true,
     schemaVersion: 1,
-    version: '0.2.0',
+    version: '0.2.1',
     generatedAt: new Date().toISOString(),
     options: { intensity: intensity, includeOfficial: opts.includeOfficial === true },
     host: { dshVersion: '0.4.0-rc.1', profileName: 'desktop', readOnly: true, agentTools: 0, capabilities: ['fs:read', 'network:ingress'] },
@@ -314,7 +314,7 @@ function buildReport(scenario, options) {
 }
 
 function buildHealth() {
-  return { ok: true, name: 'dsh-safe-check', version: '0.2.0', dshVersion: '0.4.0-rc.1', readOnly: true, agentTools: 0, capabilities: ['fs:read', 'network:ingress'] }
+  return { ok: true, name: 'dsh-safe-check', version: '0.2.1', dshVersion: '0.4.0-rc.1', readOnly: true, agentTools: 0, capabilities: ['fs:read', 'network:ingress'] }
 }
 
 /* 把 6 个场景的插件 / 技能夹具一次性注入页面，离线预览页与预览台共用同一份数据。 */
@@ -344,7 +344,7 @@ function buildShellHtml(options) {
     '<head>',
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
-    '<title>安检官 · 本地预览台' + (offline ? '（离线）' : '') + '</title>',
+    '<title>轻装 · 安检 · 本地预览台' + (offline ? '（离线）' : '') + '</title>',
     '<style>',
     'html,body{height:100%;margin:0}',
     'body{display:flex;flex-direction:column;height:100vh;overflow:hidden;background:#e9edf4;font:12px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1f2937}',
@@ -363,7 +363,7 @@ function buildShellHtml(options) {
     '</head>',
     '<body>',
     '<div class="dbg">',
-    '<strong>安检官预览台</strong>',
+    '<strong>轻装 · 安检预览台</strong>',
     scenarioButtons,
     '<button type="button" class="dbg-theme" id="dbg-theme">切换深/浅色</button>',
     '<span class="dbg-note">' + (offline ? '离线 Mock 引擎' : '服务端 Mock 接口') + ' · 容器 = 固定视口高度 + 内部滚动（真实宿主约束）</span>',
@@ -379,7 +379,7 @@ function buildShellHtml(options) {
     '  var params = {};',
     '  q.split("&").forEach(function (pair) { var kv = pair.split("="); if (kv[0]) params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || "") });',
     '  var scenario = params.scenario || SCENARIO;',
-    '  if (/health/.test(url)) return { status: 200, body: { ok: true, name: "dsh-safe-check", version: "0.2.0", dshVersion: "0.4.0-rc.1", readOnly: true, agentTools: 0, capabilities: ["fs:read", "network:ingress"] } };',
+    '  if (/health/.test(url)) return { status: 200, body: { ok: true, name: "dsh-safe-check", version: "0.2.1", dshVersion: "0.4.0-rc.1", readOnly: true, agentTools: 0, capabilities: ["fs:read", "network:ingress"] } };',
     '  if (scenario === "error-401") return { status: 401, body: { ok: false, code: "UNAUTHORIZED", error: "宿主没有放行这次只读体检请求", detail: "peer not admitted" } };',
     '  if (params.intensity && params.intensity !== "standard" && params.intensity !== "deep") return { status: 400, body: { ok: false, code: "INVALID_INTENSITY", error: "强度参数不合法" } };',
     '  return { status: 200, body: window.__buildMockReport(scenario, params) };',
@@ -462,7 +462,7 @@ const MOCK_ENGINE_SOURCE = String.raw`window.__buildMockReport = function (scena
     (target.findings || []).forEach(function (item) { if (item.severity === "high") high += 1; else if (item.severity === "medium") medium += 1 });
   });
   return {
-    ok: true, schemaVersion: 1, version: "0.2.0", generatedAt: new Date().toISOString(),
+    ok: true, schemaVersion: 1, version: "0.2.1", generatedAt: new Date().toISOString(),
     options: { intensity: intensity, includeOfficial: includeOfficial },
     host: { dshVersion: "0.4.0-rc.1", profileName: "desktop", readOnly: true, agentTools: 0, capabilities: ["fs:read", "network:ingress"] },
     summary: {
@@ -476,7 +476,7 @@ const MOCK_ENGINE_SOURCE = String.raw`window.__buildMockReport = function (scena
   };
 };`
 
-/* 迷你 React 宿主桩：只实现安检官用到的 createElement / useState / useEffect / useMemo / useRef + 整树重渲染，
+/* 迷你 React 宿主桩：只实现轻装 · 安检用到的 createElement / useState / useEffect / useMemo / useRef + 整树重渲染，
    并在重渲染前后保留 .sc-body / .sc-drawerbody 的滚动位置与带 data-sc-focus 的输入焦点。 */
 const MINI_REACT_SOURCE = String.raw`(function () {
   "use strict";
@@ -755,7 +755,7 @@ function startServer(port) {
     const pathname = url.pathname
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
-      res.end(JSON.stringify({ ok: false, code: 'METHOD_NOT_ALLOWED', error: '安检官只提供只读 GET 接口' }))
+      res.end(JSON.stringify({ ok: false, code: 'METHOD_NOT_ALLOWED', error: '轻装 · 安检只提供只读 GET 接口' }))
       return
     }
     if (pathname === '/api/safe-check/health') {
@@ -795,7 +795,7 @@ function startServer(port) {
     res.end(JSON.stringify({ ok: false, code: 'NOT_FOUND', error: '预览台没有这个资源' }))
   })
   server.listen(port, HOST, function () {
-    process.stdout.write('安检官预览台已启动：http://' + HOST + ':' + port + '\n')
+    process.stdout.write('轻装 · 安检预览台已启动：http://' + HOST + ':' + port + '\n')
     process.stdout.write('场景：' + SCENARIOS.map(function (item) { return item.id }).join(' / ') + '\n')
   })
   return server

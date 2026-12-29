@@ -13,7 +13,7 @@ const readLib = (file) => readFileSync(join(LIB_DIR, file), 'utf8')
 test('package identity, capabilities allowlist and files whitelist stay locked', () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.name, 'dsh-safe-check')
-  assert.equal(pkg.version, '0.2.0')
+  assert.equal(pkg.version, '0.2.1')
   assert.equal(pkg.icon, './icon.svg')
   assert.equal(pkg.type, 'module')
   assert.equal(pkg.main, './lib/index.js')

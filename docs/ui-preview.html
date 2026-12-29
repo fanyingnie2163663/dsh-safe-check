@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>安检官 · 本地预览台（离线）</title>
+<title>轻装 · 安检 · 本地预览台（离线）</title>
 <style>
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;height:100vh;overflow:hidden;background:#e9edf4;font:12px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1f2937}
@@ -21,7 +21,7 @@ body{display:flex;flex-direction:column;height:100vh;overflow:hidden;background:
 </head>
 <body>
 <div class="dbg">
-<strong>安检官预览台</strong>
+<strong>轻装 · 安检预览台</strong>
 <button type="button" class="dbg-scn" data-scenario="standard">standard · 混合风险</button><button type="button" class="dbg-scn" data-scenario="dev-selfcheck">dev-selfcheck · 本地开发发版排雷</button><button type="button" class="dbg-scn" data-scenario="skill-injection">skill-injection · 技能注入与暗藏广告</button><button type="button" class="dbg-scn" data-scenario="clean">clean · 全绿安心</button><button type="button" class="dbg-scn" data-scenario="incomplete">incomplete · 扫描截断</button><button type="button" class="dbg-scn" data-scenario="error-401">error-401 · 鉴权拒绝</button>
 <button type="button" class="dbg-theme" id="dbg-theme">切换深/浅色</button>
 <span class="dbg-note">离线 Mock 引擎 · 容器 = 固定视口高度 + 内部滚动（真实宿主约束）</span>
@@ -36,7 +36,7 @@ function mockPayload(url) {
   var params = {};
   q.split("&").forEach(function (pair) { var kv = pair.split("="); if (kv[0]) params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || "") });
   var scenario = params.scenario || SCENARIO;
-  if (/health/.test(url)) return { status: 200, body: { ok: true, name: "dsh-safe-check", version: "0.2.0", dshVersion: "0.4.0-rc.1", readOnly: true, agentTools: 0, capabilities: ["fs:read", "network:ingress"] } };
+  if (/health/.test(url)) return { status: 200, body: { ok: true, name: "dsh-safe-check", version: "0.2.1", dshVersion: "0.4.0-rc.1", readOnly: true, agentTools: 0, capabilities: ["fs:read", "network:ingress"] } };
   if (scenario === "error-401") return { status: 401, body: { ok: false, code: "UNAUTHORIZED", error: "宿主没有放行这次只读体检请求", detail: "peer not admitted" } };
   if (params.intensity && params.intensity !== "standard" && params.intensity !== "deep") return { status: 400, body: { ok: false, code: "INVALID_INTENSITY", error: "强度参数不合法" } };
   return { status: 200, body: window.__buildMockReport(scenario, params) };
@@ -84,7 +84,7 @@ window.__buildMockReport = function (scenario, params) {
     (target.findings || []).forEach(function (item) { if (item.severity === "high") high += 1; else if (item.severity === "medium") medium += 1 });
   });
   return {
-    ok: true, schemaVersion: 1, version: "0.2.0", generatedAt: new Date().toISOString(),
+    ok: true, schemaVersion: 1, version: "0.2.1", generatedAt: new Date().toISOString(),
     options: { intensity: intensity, includeOfficial: includeOfficial },
     host: { dshVersion: "0.4.0-rc.1", profileName: "desktop", readOnly: true, agentTools: 0, capabilities: ["fs:read", "network:ingress"] },
     summary: {
@@ -374,6 +374,8 @@ window.__buildMockReport = function (scenario, params) {
   'use strict'
 
   var PANEL_ID = 'safe-check'
+  var REPO_URL = 'https://github.com/fanyingnie2163663/dsh-safe-check'
+  var ISSUES_URL = REPO_URL + '/issues'
   var STYLE_MARKER = 'data-safe-check-style'
   var API_REPORT = 'api/safe-check/report'
   var API_HEALTH = 'api/safe-check/health'
@@ -440,6 +442,13 @@ window.__buildMockReport = function (scenario, params) {
 
   var ALIAS_VARS = '--sc-bg:var(--bg-primary,var(--dsw-alias-bg-base,var(--sc-f-bg)));--sc-card:var(--bg-secondary,var(--dsw-alias-bg-layer-2,var(--sc-f-card)));--sc-soft:var(--bg-tertiary,var(--dsw-alias-card-fill,var(--sc-f-soft)));--sc-text:var(--text-primary,var(--dsw-alias-label-primary,var(--sc-f-text)));--sc-text2:var(--text-secondary,var(--dsw-alias-label-secondary,var(--sc-f-text2)));--sc-text3:var(--text-tertiary,var(--dsw-alias-label-tertiary,var(--sc-f-text3)));--sc-border:var(--border-color,var(--dsw-alias-border-l2,var(--sc-f-border)));--sc-hair:var(--dsw-alias-border-l1,var(--sc-f-hair));--sc-accent:var(--sc-f-accent);--sc-focus:var(--sc-f-focus)'
 
+  var STAR_DARK_ROOTS = [':root[data-theme="dark"] .sc-root', ':root.dark .sc-root', 'body[data-ds-dark-theme] .sc-root', '.sc-root[data-theme="dark"]']
+  var STAR_DARK_MEDIA = ':root:not([data-theme="light"]):not(.light):not([data-ds-theme-source="light"]) .sc-root'
+  /* 深色四套宿主选择器逐个完整展开（DSH 0.1.5+ ~ 0.4 向下兼容），保证旧断言的完整选择器串可匹配。 */
+  function starDark(selector, body) {
+    return STAR_DARK_ROOTS.map(function (root) { return root + ' ' + selector }).join(',') + '{' + body + '}'
+  }
+
   var STYLE_TEXT = [
     '.sc-root{' + themeVarsText('light') + ';' + ALIAS_VARS + '}',
     ':root[data-theme="dark"] .sc-root,:root.dark .sc-root,body[data-ds-dark-theme] .sc-root,.sc-root[data-theme="dark"]{' + themeVarsText('dark') + '}',
@@ -447,7 +456,7 @@ window.__buildMockReport = function (scenario, params) {
     /* 真实宿主容器约束：主面板区是固定视口高度的 flex 容器，绝不允许内容把外层撑高后被裁切。 */
     '.sc-root{display:flex;flex-direction:column;width:100%;height:100%;min-height:100%;max-height:100%;overflow:hidden;position:relative;box-sizing:border-box;margin:0;padding:0;color:var(--sc-text);background:var(--sc-bg);font:13px/1.55 var(--font-family,var(--dsw-font-family,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif))}',
     '.sc-top{flex:0 0 auto;border-bottom:1px solid var(--sc-hair);background:var(--sc-bg)}',
-    '.sc-topinner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 18px}',
+    '.sc-topinner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 18px}',
     /* DSH 0.4 窗口安全区避让：macOS 隐藏标题栏顶距 + 侧栏收起/抽屉模式左距；变量未定义时默认布局零变化。 */
     'html[data-platform="darwin"] .sc-top{padding-top:var(--dsh-frame-top-clearance,0px)}',
     'html[data-platform="darwin"] .sc-drawerhead{padding-top:calc(14px + var(--dsh-frame-top-clearance,0px))}',
@@ -462,7 +471,83 @@ window.__buildMockReport = function (scenario, params) {
     '.sc-zerobadge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;color:var(--sc-f-success);background:var(--sc-f-successbg);font-size:12px;font-weight:650;white-space:nowrap}.sc-zerobadge:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}',
     '.sc-segment{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--sc-border);border-radius:11px;background:var(--sc-soft)}.sc-segbtn{min-height:30px;padding:3px 12px;border:0;border-radius:8px;color:var(--sc-text2);background:transparent;font-size:12px;font-weight:600}.sc-segbtn:hover{color:var(--sc-text);background:var(--sc-card)}.sc-segbtn[aria-pressed="true"]{color:var(--sc-f-onaccent);background:var(--sc-accent)}',
     '.sc-spacer{flex:1 1 auto;min-width:0}',
-    '.sc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+    '.sc-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}',
+    '@property --sc-beam{syntax:"<angle>";inherits:false;initial-value:0deg}',
+    '.sc-ghdivider{width:1px;height:20px;flex:0 0 1px;background:var(--sc-border);opacity:.7}',
+    /* ===== 求 Star 胶囊 · 5 层协调动效：立体流光外环 / 流动渐变内芯 / 周期玻璃扫光 / 双层星标呼吸 / 错相星芒 ===== */
+    '.sc-starbtn{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:5px 14px 5px 9px;border:0;border-radius:999px;color:#1d4ed8;background:transparent;font-size:12px;font-weight:650;line-height:1.35;text-decoration:none;white-space:nowrap;isolation:isolate;transition:transform .32s cubic-bezier(.34,1.56,.64,1)}',
+    '.sc-starbtn:hover{transform:translateY(-1.5px) scale(1.02);text-decoration:none}',
+    '.sc-starbtn:active{transform:translateY(0) scale(.985)}',
+    '.sc-starbtn:focus-visible{outline:2px solid var(--sc-focus);outline-offset:2px}',
+    '.sc-starbtn-ring{position:absolute;inset:-1.5px;z-index:1;border-radius:inherit;pointer-events:none;opacity:.96;background:conic-gradient(from var(--sc-beam,0deg),rgba(37,99,235,0) 0deg,rgba(37,99,235,.92) 48deg,rgba(242,196,124,1) 96deg,rgba(37,99,235,0) 150deg,rgba(37,99,235,0) 360deg),linear-gradient(112deg,rgba(37,99,235,.62) 0%,rgba(96,165,250,.5) 26%,rgba(242,196,124,.66) 50%,rgba(96,165,250,.5) 74%,rgba(37,99,235,.62) 100%);box-shadow:0 4px 16px -6px rgba(37,99,235,.3);animation:sc-ghspin 4.4s linear infinite;transition:opacity .25s ease,box-shadow .2s ease}',
+    '.sc-starbtn:hover .sc-starbtn-ring,.sc-starbtn:focus-visible .sc-starbtn-ring{opacity:1;animation-duration:2.2s}',
+    '.sc-starbtn:hover .sc-starbtn-ring,.sc-starbtn:focus-visible .sc-starbtn-ring{box-shadow:0 8px 22px -6px rgba(37,99,235,.46)}',
+    '.sc-starbtn-core{position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:inherit;pointer-events:none;background-color:#ffffff;background-image:linear-gradient(112deg,#f5f9ff 0%,#e7f0ff 26%,#fff7e8 50%,#e7f0ff 74%,#f5f9ff 100%);background-size:220% 100%;background-position:50% 50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(37,99,235,.1);animation:sc-starflow 6.4s cubic-bezier(.45,0,.25,1) infinite;transition:box-shadow .2s ease}',
+    '.sc-starbtn-core:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 150% at 50% 0%,rgba(255,255,255,.6) 0%,rgba(255,255,255,0) 58%);opacity:.9}',
+    '.sc-starbtn:hover .sc-starbtn-core,.sc-starbtn:focus-visible .sc-starbtn-core{animation-duration:2.6s;box-shadow:inset 0 1px 0 rgba(255,255,255,.96),inset 0 -1px 0 rgba(37,99,235,.14)}',
+    '.sc-starbtn-sheen{position:absolute;top:-30%;bottom:-30%;left:0;width:52%;pointer-events:none;opacity:0;background:linear-gradient(104deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.32) 26%,rgba(255,255,255,.82) 50%,rgba(255,255,255,.32) 74%,rgba(255,255,255,0) 100%);transform:translateX(-150%) skewX(-20deg);animation:sc-sheen-idle 4.2s cubic-bezier(.22,1,.36,1) infinite}',
+    '.sc-starbtn:hover .sc-starbtn-sheen,.sc-starbtn:focus-visible .sc-starbtn-sheen{animation:sc-sheen .9s cubic-bezier(.22,1,.36,1) 1}',
+    '.sc-starbtn-star{position:relative;z-index:3;display:grid;place-items:center;width:20px;height:20px;flex:0 0 20px;color:#b8791f}',
+    '.sc-starbtn-star:before{content:"";position:absolute;inset:-7px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(242,196,124,.6) 0%,rgba(255,224,160,.32) 42%,rgba(255,224,160,0) 72%);animation:sc-starhalo 3.6s ease-in-out infinite;transition:opacity .25s ease}',
+    '.sc-starbadge{display:block;width:20px;height:20px;animation:sc-staridle 3.6s cubic-bezier(.45,0,.55,1) infinite;transition:transform .34s cubic-bezier(.34,1.56,.64,1)}',
+    '.sc-starbtn:hover .sc-starbadge,.sc-starbtn:focus-visible .sc-starbadge{animation:none;transform:rotate(-14deg) scale(1.14)}',
+    '.sc-starbtn:active .sc-starbadge{animation:none;transform:rotate(-7deg) scale(1.05)}',
+    '.sc-starbadge-outline{fill:currentColor;fill-opacity:.1;stroke:currentColor;stroke-width:1.05;stroke-linejoin:round}',
+    '.sc-starbadge-core{fill:currentColor;fill-opacity:.42;transform-box:fill-box;transform-origin:center;animation:sc-starcore 3.6s ease-in-out infinite;transition:fill-opacity .22s ease}',
+    '.sc-starbtn:hover .sc-starbadge-core,.sc-starbtn:focus-visible .sc-starbadge-core{animation:none;fill-opacity:1}',
+    '.sc-spark{fill:currentColor;stroke:none;opacity:.55;transform-box:fill-box;transform-origin:center;transform:scale(.82);animation:sc-twinkle 2.9s ease-in-out infinite;transition:opacity .22s ease,transform .34s cubic-bezier(.34,1.56,.64,1)}',
+    '.sc-spark-2{animation:sc-twinkle-b 3.7s ease-in-out .5s infinite}',
+    '.sc-spark-3{animation:sc-twinkle-c 3.1s ease-in-out 1.3s infinite}',
+    '.sc-starbtn:hover .sc-spark,.sc-starbtn:focus-visible .sc-spark{animation:none;opacity:.96;transform:scale(1.06)}',
+    '.sc-starbtn:hover .sc-spark-1,.sc-starbtn:focus-visible .sc-spark-1{transform:translate(1.5px,-1.5px) scale(1.14)}',
+    '.sc-starbtn:hover .sc-spark-2,.sc-starbtn:focus-visible .sc-spark-2{transform:translate(-1.7px,-.7px) scale(1.1)}',
+    '.sc-starbtn:hover .sc-spark-3,.sc-starbtn:focus-visible .sc-spark-3{transform:translate(1.4px,1.5px) scale(1.1)}',
+    '.sc-starbtn-label{position:relative;z-index:3;letter-spacing:.02em;white-space:nowrap}',
+    '@keyframes sc-ghspin{from{--sc-beam:0deg}to{--sc-beam:360deg}}',
+    '@keyframes sc-starflow{0%{background-position:100% 50%}50%{background-position:0% 50%}100%{background-position:100% 50%}}',
+    '@keyframes sc-sheen{0%{transform:translateX(-150%) skewX(-20deg);opacity:0}18%{opacity:1}100%{transform:translateX(340%) skewX(-20deg);opacity:0}}',
+    '@keyframes sc-sheen-idle{0%,62%{transform:translateX(-150%) skewX(-20deg);opacity:0}72%{opacity:.9}96%,100%{transform:translateX(340%) skewX(-20deg);opacity:0}}',
+    '@keyframes sc-staridle{0%,100%{transform:translateY(0) rotate(0) scale(1)}50%{transform:translateY(-1.5px) rotate(-6deg) scale(1.06)}}',
+    '@keyframes sc-starcore{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}',
+    '@keyframes sc-starhalo{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}',
+    '@keyframes sc-twinkle{0%,100%{opacity:.22;transform:scale(.7)}50%{opacity:.95;transform:scale(1.05)}}',
+    '@keyframes sc-twinkle-b{0%,100%{opacity:.2;transform:scale(.72) rotate(0)}55%{opacity:.95;transform:scale(1.06) rotate(-18deg)}}',
+    '@keyframes sc-twinkle-c{0%,100%{opacity:.15;transform:scale(.5) rotate(0)}40%{opacity:.95;transform:scale(1.22) rotate(28deg)}}',
+    /* 深色：暗夜深海蓝底 + 暖金星芒，高对比璀璨；DSH 0.4 body[data-ds-dark-theme] 与显式浅色守卫同源。 */
+    starDark('.sc-starbtn', 'color:#93c5fd'),
+    starDark('.sc-starbtn-core', 'background-color:#0b1629;background-image:linear-gradient(112deg,#0b1629 0%,#12284e 26%,#27355c 50%,#12284e 74%,#0b1629 100%);box-shadow:inset 0 1px 0 rgba(147,197,253,.2),inset 0 -1px 0 rgba(0,0,0,.36)'),
+    starDark('.sc-starbtn-core:after', 'background:radial-gradient(120% 150% at 50% 0%,rgba(147,197,253,.2) 0%,rgba(147,197,253,0) 60%);opacity:1'),
+    starDark('.sc-starbtn-ring', 'background:conic-gradient(from var(--sc-beam,0deg),rgba(96,165,250,0) 0deg,rgba(96,165,250,.95) 48deg,rgba(255,214,150,1) 96deg,rgba(96,165,250,0) 150deg,rgba(96,165,250,0) 360deg),linear-gradient(112deg,rgba(59,130,246,.72) 0%,rgba(96,165,250,.56) 26%,rgba(239,190,106,.74) 50%,rgba(96,165,250,.56) 74%,rgba(59,130,246,.72) 100%);box-shadow:0 4px 18px -6px rgba(0,0,0,.62)'),
+    starDark('.sc-starbtn-sheen', 'background:linear-gradient(104deg,rgba(255,236,200,0) 0%,rgba(255,236,200,.1) 26%,rgba(255,236,200,.3) 50%,rgba(255,236,200,.1) 74%,rgba(255,236,200,0) 100%)'),
+    starDark('.sc-starbtn-star', 'color:#efbe6a'),
+    starDark('.sc-starbtn-star:before', 'background:radial-gradient(circle,rgba(255,222,160,.62) 0%,rgba(239,190,106,.3) 38%,rgba(96,165,250,.2) 64%,rgba(96,165,250,0) 78%)'),
+    '@media(prefers-color-scheme:dark){' + STAR_DARK_MEDIA + ' .sc-starbtn{color:#93c5fd}' + STAR_DARK_MEDIA + ' .sc-starbtn-core{background-color:#0b1629;background-image:linear-gradient(112deg,#0b1629 0%,#12284e 26%,#27355c 50%,#12284e 74%,#0b1629 100%);box-shadow:inset 0 1px 0 rgba(147,197,253,.2),inset 0 -1px 0 rgba(0,0,0,.36)}' + STAR_DARK_MEDIA + ' .sc-starbtn-core:after{background:radial-gradient(120% 150% at 50% 0%,rgba(147,197,253,.2) 0%,rgba(147,197,253,0) 60%);opacity:1}' + STAR_DARK_MEDIA + ' .sc-starbtn-ring{background:conic-gradient(from var(--sc-beam,0deg),rgba(96,165,250,0) 0deg,rgba(96,165,250,.95) 48deg,rgba(255,214,150,1) 96deg,rgba(96,165,250,0) 150deg,rgba(96,165,250,0) 360deg),linear-gradient(112deg,rgba(59,130,246,.72) 0%,rgba(96,165,250,.56) 26%,rgba(239,190,106,.74) 50%,rgba(96,165,250,.56) 74%,rgba(59,130,246,.72) 100%);box-shadow:0 4px 18px -6px rgba(0,0,0,.62)}' + STAR_DARK_MEDIA + ' .sc-starbtn-sheen{background:linear-gradient(104deg,rgba(255,236,200,0) 0%,rgba(255,236,200,.1) 26%,rgba(255,236,200,.3) 50%,rgba(255,236,200,.1) 74%,rgba(255,236,200,0) 100%)}' + STAR_DARK_MEDIA + ' .sc-starbtn-star{color:#efbe6a}' + STAR_DARK_MEDIA + ' .sc-starbtn-star:before{background:radial-gradient(circle,rgba(255,222,160,.62) 0%,rgba(239,190,106,.3) 38%,rgba(96,165,250,.2) 64%,rgba(96,165,250,0) 78%)}}',
+    /* ===== 顶栏 GitHub 组合：求 Star 胶囊 + 反馈按钮；hover/聚焦时文案 0fr → 1fr 丝滑滑出，默认零占宽 ===== */
+    '.sc-ghgroup{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;flex-wrap:nowrap}',
+    '.sc-feedbackbtn{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 11px;border:1px solid transparent;border-radius:999px;color:var(--sc-text2);background:transparent;font-size:12px;font-weight:600;line-height:1.35;text-decoration:none;white-space:nowrap;transition:color .18s ease,background .18s ease,border-color .18s ease}',
+    '.sc-feedbackbtn:hover{color:var(--sc-accent);border-color:var(--sc-border);background:var(--sc-soft);text-decoration:none}',
+    '.sc-feedbackbtn:focus-visible{outline:2px solid var(--sc-focus);outline-offset:2px}',
+    '.sc-feedbackicon{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s cubic-bezier(.34,1.56,.64,1)}',
+    '.sc-feedbackbtn:hover .sc-feedbackicon{transform:translateY(-1px) scale(1.08)}',
+    '.sc-ghslide{position:relative;z-index:3;display:grid;grid-template-columns:0fr;margin-left:-6px;opacity:0;transform:translateZ(0);transition:grid-template-columns .28s cubic-bezier(.22,1,.36,1),margin-left .28s cubic-bezier(.22,1,.36,1),opacity .18s ease}',
+    '.sc-ghslide-inner{overflow:hidden;white-space:nowrap;color:var(--sc-text2);font-weight:500}',
+    '.sc-starbtn .sc-ghslide-inner{color:#1e3a8a}',
+    '.sc-starbtn:hover .sc-ghslide,.sc-starbtn:focus-visible .sc-ghslide,.sc-feedbackbtn:hover .sc-ghslide,.sc-feedbackbtn:focus-visible .sc-ghslide{grid-template-columns:1fr;margin-left:0;opacity:1}',
+    starDark('.sc-feedbackbtn', 'color:#cbd5e1'),
+    starDark('.sc-feedbackbtn:hover', 'color:#93c5fd;border-color:rgba(148,163,184,.42);background:rgba(148,163,184,.14)'),
+    starDark('.sc-ghslide-inner', 'color:#cbd5e1'),
+    starDark('.sc-starbtn .sc-ghslide-inner', 'color:#dbeafe'),
+    '@media(prefers-color-scheme:dark){' + STAR_DARK_MEDIA + ' .sc-feedbackbtn{color:#cbd5e1}' + STAR_DARK_MEDIA + ' .sc-feedbackbtn:hover{color:#93c5fd;border-color:rgba(148,163,184,.42);background:rgba(148,163,184,.14)}' + STAR_DARK_MEDIA + ' .sc-ghslide-inner{color:#cbd5e1}' + STAR_DARK_MEDIA + ' .sc-starbtn .sc-ghslide-inner{color:#dbeafe}}',
+    /* ===== 防 hover 滑出顶换行（零鬼畜抖动）：滑出文案只改自身宽度，绝不允许改变任何一行的可用宽度。
+       ≤1600px：操作区整体独占第二行（整行宽度远大于展开后总宽，单行永不换行）；
+       ≤900px：GitHub 组合再独占一行（展开后仍远小于整行宽度），彻底消除「按钮跳走 → 鼠标脱焦 → 跳回」。 ===== */
+    '@media (max-width:1600px){.sc-actions{flex:1 0 100%;justify-content:flex-end;row-gap:8px}}',
+    '@media (max-width:900px){.sc-actions{justify-content:flex-start}.sc-ghgroup{flex:1 0 100%;justify-content:flex-start}}',
+    '@media (max-width:1080px){.sc-starbtn{padding:4px 12px 4px 8px}}',
+    '@media (max-width:760px){.sc-ghdivider{display:none}.sc-starbtn{padding:4px 10px 4px 8px}}',
+    '@media (max-width:688px){.sc-starbtn-label{font-size:11px}}',
+    '@media(prefers-reduced-motion:reduce){.sc-starbtn,.sc-starbtn-ring,.sc-starbtn-core,.sc-starbtn-sheen,.sc-starbtn-star,.sc-starbadge,.sc-starbadge-core,.sc-spark{animation:none!important;transition:none!important}.sc-starbtn:hover,.sc-starbtn:active,.sc-starbtn:hover .sc-starbadge,.sc-starbtn:hover .sc-starbtn-star,.sc-starbtn:hover .sc-starbtn-sheen{transform:none!important}.sc-starbtn-ring{animation:none!important;opacity:.6!important}.sc-starbtn-sheen{opacity:0!important;transform:translateX(-150%) skewX(-20deg)!important}.sc-starbadge,.sc-starbadge-core{transform:none!important}.sc-starbadge-core{opacity:1!important;fill-opacity:.4!important}.sc-spark{opacity:.75!important;transform:none!important}.sc-starbtn-star:before{animation:none!important;opacity:.85!important;transform:none!important}}',
+    '@media(prefers-reduced-motion:reduce){.sc-ghslide,.sc-feedbackbtn,.sc-feedbackicon{transition:none!important;animation:none!important}.sc-feedbackicon,.sc-feedbackbtn:hover .sc-feedbackicon{transform:none!important}}',
     '.sc-check{display:inline-flex;align-items:center;gap:6px;color:var(--sc-text2);font-size:12px;white-space:nowrap}.sc-check input{width:15px;height:15px;margin:0;accent-color:var(--sc-accent)}',
     '.sc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 12px;border:1px solid var(--sc-border);border-radius:9px;color:var(--sc-text);background:var(--sc-card);font-weight:600;line-height:1.35}.sc-btn:hover:not(:disabled){border-color:var(--sc-f-text3);background:var(--sc-soft)}.sc-btn-primary{border-color:var(--sc-accent);color:var(--sc-f-onaccent);background:var(--sc-accent)}.sc-btn-primary:hover:not(:disabled){border-color:var(--sc-f-accent2);background:var(--sc-f-accent2)}.sc-btn-small{min-height:30px;padding:4px 10px;font-size:12px}.sc-btn-quiet{border-color:transparent;background:transparent;color:var(--sc-text2)}',
     '.sc-hero{border:1px solid var(--sc-border);border-radius:14px;background:var(--sc-card);overflow:hidden}.sc-herobody{padding:16px 18px}',
@@ -801,7 +886,7 @@ window.__buildMockReport = function (scenario, params) {
     var dismissed = opts.dismissed || {}
     var summary = summarize(report, mode, dismissed)
     var lines = []
-    lines.push('# 安检官体检单（脱敏）')
+    lines.push('# 轻装 · 安检体检单（脱敏）')
     lines.push('')
     lines.push('- 生成时间：' + (text(report && report.generatedAt) || '未知'))
     lines.push('- 场景模式：' + (mode === 'dev-selfcheck' ? '发版自检' : '日常安检'))
@@ -871,7 +956,7 @@ window.__buildMockReport = function (scenario, params) {
     if (code === 'HOST_AUTH_UNAVAILABLE') return '宿主鉴权服务暂时不可用'
     if (code === 'INVALID_INTENSITY') return '体检强度参数不合法'
     if (code === 'METHOD_NOT_ALLOWED') return '体检接口只接受只读查询'
-    if (code === 'NOT_FOUND') return '没有找到安检官接口'
+    if (code === 'NOT_FOUND') return '没有找到轻装 · 安检接口'
     if (code === 'NETWORK') return '连不上本机体检接口'
     if (code === 'BAD_PAYLOAD') return '体检结果格式无法识别'
     return '这次体检没有完成'
@@ -880,21 +965,21 @@ window.__buildMockReport = function (scenario, params) {
   function errorHint(error) {
     var err = error || {}
     var code = text(err.code) || classifyHttpFailure(Number(err.status))
-    if (code === 'UNAUTHORIZED') return '安检官只提供纯只读接口，需要 DSH 宿主确认当前页面身份（401）。请从 DSH 面板内打开安检官，或重启 DSH 后点「重新体检」。'
+    if (code === 'UNAUTHORIZED') return '轻装 · 安检只提供纯只读接口，需要 DSH 宿主确认当前页面身份（401）。请从 DSH 面板内打开轻装 · 安检，或重启 DSH 后点「重新体检」。'
     if (code === 'FORBIDDEN') return '当前会话没有访问只读体检接口的权限（403）。请确认你用的是本机 DSH 宿主，而不是外部网页或代理。'
-    if (code === 'HOST_AUTH_UNAVAILABLE') return 'DSH 宿主的身份确认服务还没就绪（503）。请等几秒后点「重新体检」，安检官不会绕过宿主鉴权。'
+    if (code === 'HOST_AUTH_UNAVAILABLE') return 'DSH 宿主的身份确认服务还没就绪（503）。请等几秒后点「重新体检」，轻装 · 安检不会绕过宿主鉴权。'
     if (code === 'INVALID_INTENSITY') return '强度只支持「标准」或「深度」，已自动回到标准强度，请重新体检。'
-    if (code === 'METHOD_NOT_ALLOWED') return '安检官只暴露 GET 只读路由，任何写操作都会被宿主拒绝（405）。'
+    if (code === 'METHOD_NOT_ALLOWED') return '轻装 · 安检只暴露 GET 只读路由，任何写操作都会被宿主拒绝（405）。'
     if (code === 'NOT_FOUND') return '当前 DSH 可能还没加载 dsh-safe-check 插件，或版本过旧。请确认插件已安装并重启宿主。'
     if (code === 'NETWORK') return '结果待确认：请求没有到达本机接口。请确认 DSH 宿主正在运行、没有被防火墙或代理拦截，然后重试。'
-    if (code === 'BAD_PAYLOAD') return '接口返回了无法解析的内容，可能是宿主版本过旧。请升级 DSH 或重装安检官后重试。'
+    if (code === 'BAD_PAYLOAD') return '接口返回了无法解析的内容，可能是宿主版本过旧。请升级 DSH 或重装轻装 · 安检后重试。'
     return '结果待确认：这是一次未知失败。请点「重新体检」重试；若反复出现，请把脱敏体检单发给维护者。'
   }
 
   var SKIP_REASON_LABELS = {
     official: '官方内置组件默认不扫，勾选「含官方组件」后才会体检。',
     'official-default': '官方内置组件默认不扫，勾选「含官方组件」后才会体检。',
-    self: '安检官自身默认跳过。',
+    self: '轻装 · 安检自身默认跳过。',
   }
 
   /* 后端 skipReason 是英文枚举时一律翻成中文，绝不把裸 official / self 甩给用户。 */
@@ -1221,13 +1306,29 @@ window.__buildMockReport = function (scenario, params) {
       var headline = headlineFor(report || {}, summary)
       var hostProfile = text(report && report.host && report.host.profileName, 'default')
 
+      function starIcon() {
+        return h('svg', { className: 'sc-starbadge', viewBox: '0 0 32 32', width: 20, height: 20, fill: 'none', focusable: 'false', 'aria-hidden': 'true' },
+          h('g', { transform: 'translate(16 16.2) scale(1.14) translate(-12 -11.5)' },
+            h('path', { className: 'sc-starbadge-outline', d: 'M12 3.4l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.4Z' }),
+            h('path', { className: 'sc-starbadge-core', d: 'M12 7l1.43 2.92 3.19.44-2.31 2.25.55 3.19L12 14.32l-2.86 1.48.55-3.19-2.31-2.25 3.19-.44L12 7Z' })),
+          h('path', { className: 'sc-spark sc-spark-1', d: 'M27.2 3.6 Q27.75 5.65 29.8 6.2 Q27.75 6.75 27.2 8.8 Q26.65 6.75 24.6 6.2 Q26.65 5.65 27.2 3.6 Z' }),
+          h('path', { className: 'sc-spark sc-spark-2', d: 'M5 8.9 Q5.45 10.55 7.1 11 Q5.45 11.45 5 13.1 Q4.55 11.45 2.9 11 Q4.55 10.55 5 8.9 Z' }),
+          h('path', { className: 'sc-spark sc-spark-3', d: 'M26.8 24.5 Q27.22 25.98 28.7 26.4 Q27.22 26.82 26.8 28.3 Q26.38 26.82 24.9 26.4 Q26.38 25.98 26.8 24.5 Z' }))
+      }
+
+      function feedbackIcon() {
+        return h('svg', { className: 'sc-feedbackicon', viewBox: '0 0 16 16', width: 15, height: 15, focusable: 'false', 'aria-hidden': 'true' },
+          h('path', { d: 'M2.5 3.4h11a1 1 0 0 1 1 1v6.1a1 1 0 0 1-1 1H7.9l-3.2 2.4v-2.4H2.5a1 1 0 0 1-1-1V4.4a1 1 0 0 1 1-1Z' }),
+          h('path', { d: 'M5.1 6.5h5.8M5.1 8.8h3.5' }))
+      }
+
       function renderTop() {
         return h('div', { className: 'sc-top' },
           h('div', { className: 'sc-topinner' },
             h('div', { className: 'sc-brand' },
               h('span', { className: 'sc-brandmark' }, h(Icon, { size: 18 })),
               h('div', null,
-                h('h1', { className: 'sc-title' }, '安检官'),
+                h('h1', { className: 'sc-title' }, '轻装 · 安检'),
                 h('p', { className: 'sc-sub' }, '本机已装插件与技能 · 纯只读体检'))),
             h('span', { className: 'sc-zerobadge', title: '不注册任何 Agent 工具，只读扫描' }, '0 工具 · 纯只读'),
             h('div', { className: 'sc-segment', role: 'group', 'aria-label': '场景模式' },
@@ -1254,7 +1355,30 @@ window.__buildMockReport = function (scenario, params) {
                   onChange: function (event) { setIncludeOfficial(event && event.target ? event.target.checked === true : !includeOfficial) },
                 }), '含官方组件'),
               h('button', { type: 'button', className: 'sc-btn', onClick: refresh, disabled: loading }, loading ? '体检中…' : '重新体检'),
-              h('button', { type: 'button', className: 'sc-btn sc-btn-primary', onClick: exportMarkdown, disabled: !report }, '导出脱敏体检单'))))
+              h('button', { type: 'button', className: 'sc-btn sc-btn-primary', onClick: exportMarkdown, disabled: !report }, '导出脱敏体检单'),
+              h('span', { className: 'sc-ghdivider', 'aria-hidden': 'true' }),
+              h('div', { className: 'sc-ghgroup' },
+                h('a', {
+                  className: 'sc-starbtn',
+                  href: REPO_URL, target: '_blank', rel: 'noopener noreferrer',
+                  title: '喜欢轻装 · 安检？去 GitHub 点个 Star（纯外链，本插件不联网、不写盘）',
+                  'aria-label': '在 GitHub 给轻装 · 安检点个 Star（在新窗口打开）',
+                },
+                  h('span', { className: 'sc-starbtn-ring', 'aria-hidden': 'true' }),
+                  h('span', { className: 'sc-starbtn-core', 'aria-hidden': 'true' },
+                    h('span', { className: 'sc-starbtn-sheen', 'aria-hidden': 'true' })),
+                  h('span', { className: 'sc-starbtn-star', 'aria-hidden': 'true' }, starIcon()),
+                  h('span', { className: 'sc-starbtn-label' }, '求个 Star'),
+                  h('span', { className: 'sc-ghslide', 'aria-hidden': 'true' },
+                    h('span', { className: 'sc-ghslide-inner' }, '· 喜欢轻装安检？欢迎点亮'))),
+                h('a', {
+                  className: 'sc-feedbackbtn', href: ISSUES_URL, target: '_blank', rel: 'noopener noreferrer',
+                  'aria-label': '在 GitHub 提交问题反馈（在新标签页打开）',
+                },
+                  feedbackIcon(),
+                  h('span', { className: 'sc-feedbacktext' }, '反馈'),
+                  h('span', { className: 'sc-ghslide', 'aria-hidden': 'true' },
+                    h('span', { className: 'sc-ghslide-inner' }, '· 提个 Issue')))))))
       }
 
       function renderCockpit() {
@@ -1522,14 +1646,14 @@ window.__buildMockReport = function (scenario, params) {
               command && findings.length
                 ? h('div', { className: 'sc-finding' },
                   h('p', { className: 'sc-section' }, '纯只读处置指引'),
-                  h('p', { className: 'sc-advice' }, '安检官不会替你执行任何命令。若你确认这个插件有问题，可以自己复制下面的命令去卸载：'),
+                  h('p', { className: 'sc-advice' }, '轻装 · 安检不会替你执行任何命令。若你确认这个插件有问题，可以自己复制下面的命令去卸载：'),
                   h('code', { className: 'sc-command' }, command),
                   h('div', { className: 'sc-meta' },
                     h('button', {
                       type: 'button', className: 'sc-btn sc-btn-small',
                       onClick: function () {
                         copyTextToClipboard(command).then(function (ok) {
-                          flashToast(ok ? '卸载命令已复制（安检官不会自动执行）' : '复制失败，请手动选中命令')
+                          flashToast(ok ? '卸载命令已复制（轻装 · 安检不会自动执行）' : '复制失败，请手动选中命令')
                         })
                       },
                     }, '复制卸载命令')))
@@ -1620,7 +1744,7 @@ window.__buildMockReport = function (scenario, params) {
         }
         push(function () {
           return ctx.slots.inject(SLOT_PANEL_LIST, function () {
-            return ctx.slots.register({ name: SLOT_PANEL_LIST, id: PANEL_ID, order: 24, label: function () { return '安检官' } }, Icon)
+            return ctx.slots.register({ name: SLOT_PANEL_LIST, id: PANEL_ID, order: 24, label: function () { return '轻装 · 安检' } }, Icon)
           })
         })
         push(function () {
@@ -1646,6 +1770,8 @@ window.__buildMockReport = function (scenario, params) {
     try {
       window.__safeCheckTestExports = Object.freeze({
         PANEL_ID: PANEL_ID,
+        REPO_URL: REPO_URL,
+        ISSUES_URL: ISSUES_URL,
         SLOT_PANEL_LIST: SLOT_PANEL_LIST,
         SLOT_MAIN: SLOT_MAIN,
         DISMISSED_KEY: DISMISSED_KEY,

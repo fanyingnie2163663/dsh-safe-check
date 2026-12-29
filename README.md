@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/fanyingnie2163663/dsh-safe-check/main/assets/logo-128.png" width="88" height="88" alt="安检官 Safe Check">
+  <img src="https://raw.githubusercontent.com/fanyingnie2163663/dsh-safe-check/main/assets/logo-128.png" width="88" height="88" alt="轻装 · 安检 Safe Check">
 </p>
 
-<h1 align="center">安检官 · Safe Check</h1>
+<h1 align="center">轻装 · 安检（Safe Check）</h1>
 
 <p align="center">
   <b>一键给电脑里已装的 DSH 插件与技能做纯只读安全体检——揪出裸奔本地接口、明文凭据、Skill 提示词注入与暗藏广告，也帮插件新手发版前一键排雷。</b>
@@ -19,6 +19,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/fanyingnie2163663/dsh-safe-check"><img src="https://raw.githubusercontent.com/fanyingnie2163663/dsh-safe-check/main/assets/star-badge.svg" alt="求个 Star · 喜欢轻装安检？欢迎点亮"></a>
+</p>
+
+<p align="center">
+  <a href="#轻装系列三件套">轻装系列三件套</a> ·
   <a href="#10-秒看懂怎么用">10 秒看懂</a> ·
   <a href="#怕误报怕改坏先吃-3-颗定心丸">3 颗定心丸</a> ·
   <a href="#6-大体检维度与双模式">6 大体检维度</a> ·
@@ -29,16 +34,26 @@
 
 ---
 
+## 轻装系列三件套
+
+三款插件各管一件事，**彼此独立安装、互不捆绑**，想用哪个装哪个：
+
+- **轻装 · 插件（[`dsh-plugin-slim`](https://github.com/fanyingnie2163663/dsh-plugin-slim)）**：盘点插件与 Agent 工具的常驻开销、一键可逆休眠、查重与版本兼容排查（翠绿叶）。
+- **轻装 · 技能（[`dsh-skill-slim`](https://github.com/fanyingnie2163663/dsh-skill-slim)）**：算清 Skill 常驻目录与按需正文双体积、休眠与触发分析（暮山兰紫；与轻装 · 插件同装可合体）。
+- **轻装 · 安检（`dsh-safe-check`，本插件）**：纯只读、零写盘、不联网的安全体检，查裸奔接口、明文凭据、能力不符、Skill 提示词注入与暗藏广告，以及发版前隐私自检（深海警盾蓝，独立运行）。
+
+---
+
 ## 10 秒看懂怎么用
 
 装了不少社区插件、Git 直装插件和各种 Skill，心里总犯嘀咕：有没有插件开了本地接口却没锁门？有没有 Skill 在给 AI 偷偷塞提示词注入或返佣广告？或者你自己刚写完一个插件准备开源，怕不小心把本机路径和测试 API Key 打包发出去？
 
-打开 DSH 左侧栏 **「安检官」**，无需配置直接出体检单（支持自动跟随 DSH / GitHub 浅色与深色模式）：
+打开 DSH 左侧栏 **「轻装 · 安检」**，无需配置直接出体检单（支持自动跟随 DSH / GitHub 浅色与深色模式）：
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fanyingnie2163663/dsh-safe-check/main/assets/readme/02-overview-dark.png">
-    <img src="https://raw.githubusercontent.com/fanyingnie2163663/dsh-safe-check/main/assets/readme/01-overview-light.png" width="880" alt="安检官 Safe Check 首屏总览：0 工具纯只读徽章、日常安检与发版自检双模式、四格统计与大白话风险清单">
+    <img src="https://raw.githubusercontent.com/fanyingnie2163663/dsh-safe-check/main/assets/readme/01-overview-light.png" width="880" alt="轻装 · 安检 Safe Check 首屏总览：0 工具纯只读徽章、日常安检与发版自检双模式、四格统计与大白话风险清单">
   </picture>
 </p>
 
@@ -73,14 +88,14 @@
 - 缺少 `dsh.capabilities` 声明或 HTTP 路由漏掉 DSH 0.3 鉴权围栏。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/fanyingnie2163663/dsh-safe-check/main/assets/readme/03-dev-selfcheck.png" width="880" alt="安检官发版自检模式：聚焦本地开发插件与本机自写技能，揪出误打包 .env、本机路径与个人联系方式泄露">
+  <img src="https://raw.githubusercontent.com/fanyingnie2163663/dsh-safe-check/main/assets/readme/03-dev-selfcheck.png" width="880" alt="轻装 · 安检发版自检模式：聚焦本地开发插件与本机自写技能，揪出误打包 .env、本机路径与个人联系方式泄露">
 </p>
 
 ### 详情抽屉与脱敏体检单
-点击任意风险或组件卡片即可滑出详情抽屉，查看脱敏证据、处理建议、一键复制卸载命令（安检官绝不自动执行）以及可折叠的「客观能力透视（非告警）」；顶栏支持一键复制脱敏后的 Markdown 体检单，方便贴给作者排查或发社区审核：
+点击任意风险或组件卡片即可滑出详情抽屉，查看脱敏证据、处理建议、一键复制卸载命令（轻装 · 安检绝不自动执行）以及可折叠的「客观能力透视（非告警）」；顶栏支持一键复制脱敏后的 Markdown 体检单，方便贴给作者排查或发社区审核：
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/fanyingnie2163663/dsh-safe-check/main/assets/readme/04-drawer-detail-dark.png" width="880" alt="安检官详情抽屉（深色模式）：精确 file:line 定位、脱敏证据片段、已知情忽略与客观能力透视折叠区">
+  <img src="https://raw.githubusercontent.com/fanyingnie2163663/dsh-safe-check/main/assets/readme/04-drawer-detail-dark.png" width="880" alt="轻装 · 安检详情抽屉（深色模式）：精确 file:line 定位、脱敏证据片段、已知情忽略与客观能力透视折叠区">
 </p>
 
 ---
@@ -89,7 +104,7 @@
 
 ### 方式一：最省事，直接交给你的 DSH Agent
 把本仓库链接发给你的 DSH，直接说一句：
-> **“帮我评估一下这个插件安不安全，没问题就帮我装上 `dsh-safe-check@0.2.0`。”**
+> **“帮我评估一下这个插件安不安全，没问题就帮我装上 `dsh-safe-check@0.2.1`。”**
 
 下方准备了专门写给 Agent 看的[安全与技术契约](#给你的-agent-看技术评估与安全契约)，它核验完就能帮你装好。
 
@@ -98,19 +113,19 @@
 2. 执行下面这行（桌面端用 `desktop`，纯 Web 版把 `desktop` 改成 `web`）：
 
    ```sh
-   dsh plugin --profile desktop add dsh-safe-check@0.2.0
+   dsh plugin --profile desktop add dsh-safe-check@0.2.1
    ```
 
-3. 刷新或重启一次 DSH，点击左侧栏 **「安检官」** 即可直接使用，零配置。
+3. 刷新或重启一次 DSH，点击左侧栏 **「轻装 · 安检」** 即可直接使用，零配置。
 
 ---
 
 ## 常见问题
 
 <details>
-<summary>安检官会帮我自动卸载或拦截恶意插件吗？</summary>
+<summary>轻装 · 安检会帮我自动卸载或拦截恶意插件吗？</summary>
 
-不会。安检官坚持 **100% 纯只读、零写盘权限**，不改你的配置文件、也不挂运行时拦截钩子。发现高危插件时，抽屉里会给出已做字符安全校验的卸载命令供你一键复制执行，或者你可以直接在 DSH 插件页停用。
+不会。轻装 · 安检坚持 **100% 纯只读、零写盘权限**，不改你的配置文件、也不挂运行时拦截钩子。发现高危插件时，抽屉里会给出已做字符安全校验的卸载命令供你一键复制执行，或者你可以直接在 DSH 插件页停用。
 
 </details>
 
@@ -131,7 +146,7 @@
 <details>
 <summary>为什么提示「未扫全」？</summary>
 
-为了防止超大插件或畸形目录拖慢 DSH，静态扫描设有硬上限（标准档：单插件 300 文件 / 3 MB / 单文件 512 KB / 2.5 秒；深度档：1500 文件 / 12 MB / 单文件 1.5 MB / 5 秒）。触达上限时安检官绝不冒充「可以安心使用」，而是诚实标出未扫全，方便你切到「深度」档复查。
+为了防止超大插件或畸形目录拖慢 DSH，静态扫描设有硬上限（标准档：单插件 300 文件 / 3 MB / 单文件 512 KB / 2.5 秒；深度档：1500 文件 / 12 MB / 单文件 1.5 MB / 5 秒）。触达上限时轻装 · 安检绝不冒充「可以安心使用」，而是诚实标出未扫全，方便你切到「深度」档复查。
 
 </details>
 
@@ -155,7 +170,7 @@
 | **静态只读与防逃逸上限** | 纯静态文本读取，绝不执行或导入被扫插件/脚本。`packageSegments` 拒绝路径穿越；允许 pnpm 插件根目录软链，拒绝包内子软链并通过 `realpath` 校验防止 NTFS Junction / TOCTOU 越界；支持带正则字面量与模板插值追踪的 `maskJsComments` 及脚本 `#` 注释遮罩；单插件与技能扫描均受文件数、单文件、总字节、目录项与软超时硬上限约束。 |
 | **DSH 0.3 实战级 HTTP 围栏** | 仅暴露 2 条纯只读 `GET` 路由（`/api/safe-check/health`、`/api/safe-check/report`），注册声明 `kind: 'exact', auth: 'required'`；优先认 DSH 0.3+ WebServer 已准入 `Peer`（校验 `isAdmittedPeer`），旧宿主回退 `connection.requestRejection` → `connection.admit`（同步校验返回 `peer`）；无宿主确认时仅放行回环 socket 且强制校验回环 `Host` 头防 DNS Rebinding。非 GET 统一返回 `405 METHOD_NOT_ALLOWED` + `Allow: GET`；固定响应头 `cache-control: no-store`、`referrer-policy: no-referrer`、`x-content-type-options: nosniff`，**无任何 CORS 通配头**。 |
 | **脱敏与零路径泄露** | `file` 字段一律相对 POSIX 路径；所有 `excerpt`、`evidence`、`originDetail`、`warnings` 与错误 `detail` 均经脱敏处理（密钥、私钥头、Webhook、邮箱、手机号、Windows 正反斜杠/UNC/`file://`/POSIX 绝对路径），前端 Markdown 导出再做二次脱敏；卸载命令经严格包名与 profile 字符白名单校验防命令注入。 |
-| **兼容与实测证据** | `engines.node >= 20.0.0`，`engines.dsh: ">=0.1.5-alpha.1"`（不封死上限，依靠运行期按需探测与优雅降级保护宽兼容 DSH `0.1.5+ ~ 0.4.x+`），附带 DSH 0.4 原生中英文展示元数据（`locale/en.json`、`locale/zh.json`）与 `icon: "./icon.svg"`。已通过 `node scripts/verify.cjs`（23 语法 / **86 单测全绿**，含安检官自扫描自身 0 误报）、`npm pack` 精确 **17 文件**、隔离 `$DSH_HOME` 下 **DSH `0.4.0-rc.1` 无头真机 19/19 项冒烟**，以及固定视口容器真实浏览器浅/深色实渲染验收（0 控制台报错）。 |
+| **兼容与实测证据** | `engines.node >= 20.0.0`，`engines.dsh: ">=0.1.5-alpha.1"`（不封死上限，依靠运行期按需探测与优雅降级保护宽兼容 DSH `0.1.5+ ~ 0.4.x+`），附带 DSH 0.4 原生中英文展示元数据（`locale/en.json`、`locale/zh.json`）与 `icon: "./icon.svg"`。已通过 `node scripts/verify.cjs`（23 语法 / **90 单测全绿**，含轻装 · 安检自扫描自身 0 误报）、`npm pack` 精确 **17 文件**、隔离 `$DSH_HOME` 下 **DSH `0.4.0-rc.1` 无头真机 19/19 项冒烟**，以及固定视口容器真实浏览器浅/深色实渲染验收（0 控制台报错）。 |
 
 <details>
 <summary>展开查看：本地预览台与验证命令（无需安装 DSH）</summary>
@@ -164,7 +179,7 @@
 pnpm install
 # 启动本地全内存 Mock 预览台（默认 http://127.0.0.1:4321，支持 --port）
 npm run dev
-# 全量语法检查 + 86 项单元测试
+# 全量语法检查 + 90 项单元测试
 npm run verify
 # 隔离临时 $DSH_HOME 下的 DSH 无头真机冒烟（绝不触碰真实 ~/.dsh）
 node scripts/smoke-dsh.mjs --require-dsh
@@ -178,6 +193,6 @@ node scripts/smoke-dsh.mjs --require-dsh
 
 ## 诚实边界 & License
 
-- **静态扫描边界**：安检官只读取本机源码与技能文件，无法捕捉运行期从远程动态拉取执行的恶意逻辑，也无法替代操作系统沙箱；高危告警需要你结合插件来源与用途人工确认。
+- **静态扫描边界**：轻装 · 安检只读取本机源码与技能文件，无法捕捉运行期从远程动态拉取执行的恶意逻辑，也无法替代操作系统沙箱；高危告警需要你结合插件来源与用途人工确认。
 - 问题与误报反馈欢迎提交至 [GitHub Issues](https://github.com/fanyingnie2163663/dsh-safe-check/issues)（请勿附带真实密钥或隐私路径）。
 - 本项目基于 [MIT](./LICENSE) 协议开源。

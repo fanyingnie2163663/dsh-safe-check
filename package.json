@@ -1,9 +1,9 @@
 {
   "name": "dsh-safe-check",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "icon": "./icon.svg",
   "packageManager": "pnpm@9.15.9",
-  "description": "安检官（Safe Check）：一键纯只读体检本机已装 DSH 插件与技能，揪出裸奔本地接口、明文凭据、能力声明不符、Skill 提示词注入与暗藏广告，并提供本地开发发版前隐私自检；0 Agent 工具、零写盘权限、不联网。",
+  "description": "轻装 · 安检（Safe Check）：一键纯只读体检本机已装 DSH 插件与技能，揪出裸奔本地接口、明文凭据、能力声明不符、Skill 提示词注入与暗藏广告，并提供本地开发发版前隐私自检；0 Agent 工具、零写盘权限、不联网。",
   "license": "MIT",
   "author": "fanyingnie",
   "type": "module",
